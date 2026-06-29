@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A retro CRT horror escape game set inside a strange room.">
+  <meta name="theme-color" content="#030404">
+  <title>Strange Room.exe</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="crt-overlay" aria-hidden="true"></div>
+  <div class="noise-overlay" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <main class="game-shell" id="gameShell">
+    <header class="top-bar">
+      <section class="brand">
+        <p class="brand-kicker">v1.02.11 / WEB BUILD</p>
+        <h1 class="glitch" data-text="STRANGE ROOM">STRANGE ROOM</h1>
+        <p>Strange Room.exe</p>
+      </section>
+
+      <section class="meters" aria-label="player status">
+        <div class="meter-block danger">
+          <span>SANITY</span>
+          <div class="meter">
+            <div class="meter-fill" id="sanityFill"></div>
+          </div>
+          <strong id="sanityText">100%</strong>
+        </div>
+        <div class="meter-block">
+          <span>BATTERY</span>
+          <div class="meter">
+            <div class="meter-fill battery" id="batteryFill"></div>
+          </div>
+          <strong id="batteryText">67%</strong>
+        </div>
+        <button class="audio-toggle" id="audioToggle" type="button" aria-pressed="false">AUDIO OFF</button>
+      </section>
+    </header>
+
+    <section class="layout">
+      <aside class="left-panel panel">
+        <div class="panel-topline">
+          <span>CASE FILE</span>
+          <strong>SR-9847</strong>
+        </div>
+        <h2>OBJECTIVE STACK</h2>
+        <p class="objective-text" id="objectiveText">Find the key, find the password, open the door.</p>
+        <ul class="task-list" aria-label="objective checklist">
+          <li id="taskKey">
+            <span class="task-light"></span>
+            <div>
+              <strong>Recover key</strong>
+              <small>Likely storage: cabinet</small>
+            </div>
+          </li>
+          <li id="taskPassword">
+            <span class="task-light"></span>
+            <div>
+              <strong>Extract password</strong>
+              <small>Old computer requires key</small>
+            </div>
+          </li>
+          <li id="taskDoor">
+            <span class="task-light"></span>
+            <div>
+              <strong>Unlock exit</strong>
+              <small>Door accepts key plus code</small>
+            </div>
+          </li>
+          <li id="taskMirror">
+            <span class="task-light warning"></span>
+            <div>
+              <strong>Avoid reflection</strong>
+              <small>Mirror feed unstable</small>
+            </div>
+          </li>
+        </ul>
+        <div class="divider"></div>
+        <h3>ROOM SCAN</h3>
+        <div class="diagnostic-scan" aria-hidden="true">
+          <img src="assets/diagnostic-scan.png" alt="">
+        </div>
+        <div class="scan-readout">
+          <span>SCAN</span>
+          <strong id="scanStatus">UNSTABLE</strong>
+        </div>
+        <div class="divider compact"></div>
+        <h3>FIELD NOTES</h3>
+        <ul class="note-list">
+          <li>Every inspection costs sanity.</li>
+          <li>The cabinet should be checked first.</li>
+          <li>The computer will not answer empty hands.</li>
+          <li>The mirror is not required for escape.</li>
+        </ul>
+      </aside>
+
+      <section class="room-wrap" aria-label="dark room">
+        <div class="room" id="room">
+          <div class="ceiling-light" aria-hidden="true"></div>
+          <div class="wall-writing" aria-hidden="true">WAKE UP<br>FIND THE TRUTH<br>OR STAY HERE<br>FOREVER</div>
+
+          <button class="hotspot window" data-item="window" type="button">
+            <span>Window</span>
+            <small>Click window</small>
+          </button>
+
+          <button class="hotspot door" data-item="door" type="button">
+            <span>Door</span>
+            <small>Click door</small>
+          </button>
+
+          <button class="hotspot cabinet" data-item="cabinet" type="button">
+            <span>Cabinet</span>
+            <small>Click cabinet</small>
+          </button>
+
+          <button class="hotspot mirror" data-item="mirror" type="button">
+            <span>Mirror</span>
+            <small>Click mirror</small>
+          </button>
+
+          <button class="hotspot bed" data-item="bed" type="button">
+            <span>Bed</span>
+            <small>Click bed</small>
+          </button>
+
+          <button class="hotspot computer" data-item="computer" type="button">
+            <span>Old computer</span>
+            <small>Click old computer</small>
+          </button>
+
+          <div class="bed-shape" aria-hidden="true"></div>
+          <div class="desk-shape" aria-hidden="true"></div>
+          <div class="computer-shape" aria-hidden="true"></div>
+          <div class="door-shape" aria-hidden="true"></div>
+          <div class="window-shape" aria-hidden="true"></div>
+          <div class="cabinet-shape" aria-hidden="true"></div>
+          <div class="mirror-shape" aria-hidden="true"></div>
+          <div class="floor-shadow" aria-hidden="true"></div>
+        </div>
+
+        <div class="terminal-line" id="terminalLine">C:\StrangeRoom&gt; Look around. Find clues. Survive.</div>
+      </section>
+
+      <aside class="right-panel">
+        <section class="panel system-message">
+          <div class="panel-topline">
+            <span>CHANNEL</span>
+            <strong id="eventCode">BOOT</strong>
+          </div>
+          <h2>SYSTEM MESSAGE</h2>
+          <p id="systemMessage">UNKNOWN ENVIRONMENT DETECTED.<br>ADAPTATION IN PROGRESS...<br>SENSORS PICKING UP ANOMALIES.<br>PROCEED WITH CAUTION.</p>
+          <div class="signal-tags">
+            <span id="tagPresence">PRESENCE: LOW</span>
+            <span id="tagSignal">SIGNAL: DIRTY</span>
+          </div>
+        </section>
+
+        <section class="panel environment-panel">
+          <h2>ENVIRONMENT</h2>
+          <div class="readout-grid">
+            <div>
+              <span>ROOM TEMP</span>
+              <strong id="tempReadout">9.4 C</strong>
+            </div>
+            <div>
+              <span>DOOR LOCK</span>
+              <strong id="lockReadout">SEALED</strong>
+            </div>
+            <div>
+              <span>MIRROR FEED</span>
+              <strong id="mirrorReadout">LIVE</strong>
+            </div>
+            <div>
+              <span>RISK LEVEL</span>
+              <strong id="riskReadout">LOW</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel log-panel">
+          <h2>SYSTEM LOG <span class="network-clock" id="networkClock">SYNCING...</span></h2>
+          <ol class="log" id="systemLog"></ol>
+        </section>
+
+        <section class="panel inventory">
+          <h2>INVENTORY</h2>
+          <div class="inventory-grid">
+            <div class="item-card" id="keyCard">
+              <span>KEY</span>
+              <strong>?</strong>
+              <small>NOT FOUND</small>
+              <em id="keyDetail">No metal signature.</em>
+            </div>
+            <div class="item-card" id="passwordCard">
+              <span>PASSWORD</span>
+              <strong>?</strong>
+              <small>NOT FOUND</small>
+              <em id="passwordDetail">Terminal locked.</em>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </section>
+
+    <section class="popup" id="popup" aria-live="polite" aria-modal="true" role="dialog">
+      <div class="popup-title">
+        <span id="popupTitle">SYSTEM WARNING</span>
+        <button id="popupClose" type="button" aria-label="Close popup">X</button>
+      </div>
+      <div class="popup-body">
+        <div class="warning-icon" aria-hidden="true">!</div>
+        <p id="popupText">YOU ARE NOT ALONE.<br>SOMETHING IS WATCHING YOU.</p>
+      </div>
+      <button class="popup-ok" id="popupOk" type="button">OK</button>
+    </section>
+
+    <section class="ending hidden" id="ending" aria-live="assertive">
+      <h2 id="endingTitle">ENDING</h2>
+      <p id="endingText"></p>
+      <button id="restartButton" type="button">RESTART</button>
+    </section>
+
+    <section class="jump-scare hidden" id="jumpScare" aria-hidden="true">
+      <div class="ghost">
+        <div class="ghost-hair"></div>
+        <div class="ghost-face">
+          <span class="eye left-eye"></span>
+          <span class="eye right-eye"></span>
+          <span class="mouth"></span>
+        </div>
+        <div class="ghost-hand left-hand"></div>
+        <div class="ghost-hand right-hand"></div>
+      </div>
+      <p>SIGNAL LOST</p>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
